@@ -7,6 +7,7 @@ import type { LandReceipt } from '@/types'
 
 interface LandReceiptFormProps {
   onClose: () => void
+  initialReceipt?: LandReceipt
 }
 
 function localToday(): string {
@@ -15,17 +16,18 @@ function localToday(): string {
   return localDate.toISOString().slice(0, 10)
 }
 
-export default function LandReceiptForm({ onClose }: LandReceiptFormProps) {
-  const { addLandReceipt } = useApp()
-  const [date, setDate] = useState(localToday)
-  const [amount, setAmount] = useState('')
-  const [type, setType] = useState<'D' | 'W'>('D')
+export default function LandReceiptForm({ onClose, initialReceipt }: LandReceiptFormProps) {
+  const { addLandReceipt, updateLandReceipt } = useApp()
+  const [date, setDate] = useState(() => initialReceipt?.date ?? localToday())
+  const [amount, setAmount] = useState(() => initialReceipt ? String(initialReceipt.amount) : '')
+  const [type, setType] = useState<'D' | 'W'>(() => initialReceipt?.type ?? 'D')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const year = Number(date.slice(0, 4))
   const isDateValid = date >= '2026-01-01' && date <= '2030-12-30'
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
 
@@ -44,15 +46,28 @@ export default function LandReceiptForm({ onClose }: LandReceiptFormProps) {
     }
 
     const receipt: LandReceipt = {
-      id: `land_${Date.now()}`,
+      id: initialReceipt?.id ?? `land_${Date.now()}`,
       date,
       amount: value,
       type,
       year,
     }
 
-    addLandReceipt(receipt)
-    onClose()
+    setSaving(true)
+    try {
+      if (initialReceipt) {
+        const updated = await updateLandReceipt(receipt)
+        if (!updated) {
+          setError('Não foi possível salvar a alteração. Tente novamente.')
+          return
+        }
+      } else {
+        await addLandReceipt(receipt)
+      }
+      onClose()
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -63,7 +78,7 @@ export default function LandReceiptForm({ onClose }: LandReceiptFormProps) {
           <div className="flex items-center justify-between border-b border-slate-700/60 p-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] palette-gold">Terrenos D / W</p>
-              <h2 id="receipt-title" className="mt-1 text-lg font-semibold text-white">Novo recebimento</h2>
+              <h2 id="receipt-title" className="mt-1 text-lg font-semibold text-white">{initialReceipt ? 'Editar recebimento' : 'Novo recebimento'}</h2>
             </div>
             <button onClick={onClose} aria-label="Fechar" className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white">
               <X size={18} />
@@ -119,7 +134,7 @@ export default function LandReceiptForm({ onClose }: LandReceiptFormProps) {
 
             <div className="flex gap-2 border-t border-slate-700/50 pt-4">
               <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-slate-700 px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800">Cancelar</button>
-              <button type="submit" className="flex-1 rounded-lg palette-border-gold palette-bg-gold-soft px-3 py-2.5 text-sm font-semibold palette-cream hover:bg-[#E5BE68]/20">Registrar recebimento</button>
+              <button type="submit" disabled={saving} className="flex-1 rounded-lg palette-border-gold palette-bg-gold-soft px-3 py-2.5 text-sm font-semibold palette-cream hover:bg-[#E5BE68]/20 disabled:cursor-wait disabled:opacity-60">{saving ? 'Salvando…' : initialReceipt ? 'Salvar alterações' : 'Registrar recebimento'}</button>
             </div>
           </form>
         </section>

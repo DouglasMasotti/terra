@@ -23,6 +23,7 @@ interface AppContextValue {
   localDataCounts: { receipts: number; rates: number }
   dataError: string | null
   addLandReceipt: (receipt: LandReceipt) => Promise<void>
+  updateLandReceipt: (receipt: LandReceipt) => Promise<boolean>
   removeLandReceipt: (id: string) => Promise<void>
   updateLandInccRates: (rates: InccRate[]) => Promise<void>
 }
@@ -166,6 +167,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDataError(null)
   }, [cloudEnabled, supabase])
 
+  const updateLandReceipt = useCallback(async (receipt: LandReceipt) => {
+    if (cloudEnabled) {
+      const { error } = await supabase()!.from('land_receipts').update({
+        date: receipt.date,
+        amount: receipt.amount,
+        type: receipt.type,
+        year: receipt.year,
+      }).eq('id', receipt.id)
+      if (error) { setDataError(error.message); return false }
+    }
+    setLandReceipts((current) => current.map((item) => item.id === receipt.id ? receipt : item))
+    setDataError(null)
+    return true
+  }, [cloudEnabled, supabase])
+
   const removeLandReceipt = useCallback(async (id: string) => {
     if (cloudEnabled) {
       const { error } = await supabase()!.from('land_receipts').delete().eq('id', id)
@@ -193,7 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [cloudEnabled, supabase])
 
   return (
-    <AppContext.Provider value={{ landReceipts, inccRates, isLoaded, cloudEnabled, userEmail, authPending, authError, sendSignInLink, signOut, importLocalData, localDataCounts, dataError, addLandReceipt, removeLandReceipt, updateLandInccRates }}>
+    <AppContext.Provider value={{ landReceipts, inccRates, isLoaded, cloudEnabled, userEmail, authPending, authError, sendSignInLink, signOut, importLocalData, localDataCounts, dataError, addLandReceipt, updateLandReceipt, removeLandReceipt, updateLandInccRates }}>
       {children}
     </AppContext.Provider>
   )

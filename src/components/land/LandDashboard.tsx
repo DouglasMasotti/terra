@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '@/lib/AppContext'
 import { fmtBRL } from '@/lib/utils'
+import type { LandReceipt } from '@/types'
 import { FIRST_YEAR, getAnnualInccFactor, LAND_TARGET_PER_LOT, LAND_TOTAL_TARGET, LAND_YEARS, LAST_YEAR, simulateLandYear, type LandYearProjection } from '@/lib/land-simulator'
-import { Plus, Settings2, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Settings2, Trash2 } from 'lucide-react'
 import LandReceiptForm from './LandReceiptForm'
 import LandInccRatesEditor from './LandInccRatesEditor'
 import LandYearSimulator from './LandYearSimulator'
@@ -21,6 +22,7 @@ function formatReceiptDate(date: string): string {
 export default function LandDashboard() {
   const { landReceipts, inccRates, isLoaded, cloudEnabled, userEmail, authPending, authError, sendSignInLink, signOut, importLocalData, localDataCounts, dataError, removeLandReceipt } = useApp()
   const [showForm, setShowForm] = useState(false)
+  const [receiptToEdit, setReceiptToEdit] = useState<LandReceipt | undefined>()
   const [showRates, setShowRates] = useState(false)
   const [simulatedYear, setSimulatedYear] = useState(currentContractYear)
   const [email, setEmail] = useState('')
@@ -158,6 +160,13 @@ export default function LandDashboard() {
                 </div>
                 <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-slate-200">{fmtBRL(receipt.amount)}</span>
                 <button
+                  onClick={() => { setReceiptToEdit(receipt); setShowForm(true) }}
+                  aria-label={`Editar recebimento de ${fmtBRL(receipt.amount)} do lote ${receipt.type} em ${formatReceiptDate(receipt.date)}`}
+                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-800 hover:text-[#E5BE68]"
+                >
+                  <Pencil size={15} />
+                </button>
+                <button
                   onClick={() => removeLandReceipt(receipt.id)}
                   aria-label={`Excluir recebimento de ${fmtBRL(receipt.amount)} do lote ${receipt.type} em ${formatReceiptDate(receipt.date)}`}
                   className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-[#74110D]/20 hover:text-[#C8A274]"
@@ -174,7 +183,7 @@ export default function LandDashboard() {
         {cloudEnabled ? 'Os recebimentos e as taxas INCC-M são sincronizados pelo Supabase.' : 'Os recebimentos e taxas INCC-M são salvos neste navegador.'} Os meses ainda sem taxa informada usam a estimativa editável de 0,50%.
       </p>
 
-      {showForm && <LandReceiptForm onClose={() => setShowForm(false)} />}
+      {showForm && <LandReceiptForm key={receiptToEdit?.id ?? 'new'} initialReceipt={receiptToEdit} onClose={() => { setShowForm(false); setReceiptToEdit(undefined) }} />}
       {showRates && <LandInccRatesEditor onClose={() => setShowRates(false)} />}
     </main>
   )
