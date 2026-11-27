@@ -14,6 +14,8 @@ export const INITIAL_INCC_RATES: InccRate[] = [
   { yearMonth: '2026-07', rate: 0.62, source: 'auto' },
   { yearMonth: '2026-08', rate: 0.85, source: 'auto' },
   { yearMonth: '2026-09', rate: 0.25, source: 'auto' },
+  { yearMonth: '2026-10', rate: 0.35, source: 'auto' },
+  { yearMonth: '2026-11', rate: 0.30, source: 'auto' },
 ]
 export const FIRST_YEAR = 2026
 export const LAST_YEAR = 2030
