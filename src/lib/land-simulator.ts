@@ -82,13 +82,13 @@ export function getMonthlyInccRate(year: number, month: number, rates: InccRate[
   return rates.find((rate) => rate.yearMonth === yearMonth)?.rate ?? DEFAULT_MONTHLY_INCC
 }
 
-/** Monthly rates are added, then applied once to the unpaid balance at year end. */
+/** Monthly rates compound through the year, then apply to the unpaid balance in January. */
 export function getAnnualInccFactor(year: number, rates: InccRate[]): number {
-  let annualPercent = 0
+  let annualFactor = 1
   for (let month = 1; month <= 12; month += 1) {
-    annualPercent += getMonthlyInccRate(year, month, rates)
+    annualFactor *= 1 + getMonthlyInccRate(year, month, rates) / 100
   }
-  return Math.max(0, 1 + annualPercent / 100)
+  return Math.max(0, annualFactor)
 }
 
 function totalReceived(receipts: LandReceipt[], terrain: 'D' | 'W', throughYear: number): number {

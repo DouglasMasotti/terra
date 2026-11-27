@@ -84,7 +84,7 @@ export default function LandYearSimulator({ simulatedYear, annualInccPercent, on
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         <div className="rounded-xl palette-border-sand palette-bg-sand-soft p-3.5 text-xs leading-relaxed text-slate-300">
           <p className="font-semibold palette-sand">INCC no saldo</p>
-          <p className="mt-1">A soma simples das taxas mensais do ano é aplicada em janeiro seguinte ao saldo que restou em cada lote.</p>
+          <p className="mt-1">As taxas mensais se acumulam de forma composta ao longo do ano; o fator acumulado é aplicado em janeiro seguinte ao saldo que restou em cada lote.</p>
         </div>
         <div className="rounded-xl palette-border-wine palette-bg-wine-soft p-3.5 text-xs leading-relaxed text-slate-300">
           <p className="font-semibold palette-clay">Falta da amortização anual</p>

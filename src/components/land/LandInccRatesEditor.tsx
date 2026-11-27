@@ -33,10 +33,11 @@ export default function LandInccRatesEditor({ onClose }: LandInccRatesEditorProp
   }, [year, inccRates])
 
   const annualPercent = useMemo(() => {
-    return MONTHS.reduce((total, _, index) => {
+    const factor = MONTHS.reduce((total, _, index) => {
       const rate = Number(draftRates[index + 1] ?? DEFAULT_MONTHLY_INCC)
-      return total + (Number.isFinite(rate) ? rate : DEFAULT_MONTHLY_INCC)
-    }, 0)
+      return total * (1 + (Number.isFinite(rate) ? rate : DEFAULT_MONTHLY_INCC) / 100)
+    }, 1)
+    return (factor - 1) * 100
   }, [draftRates])
 
   const handleSave = () => {
@@ -46,8 +47,8 @@ export default function LandInccRatesEditor({ onClose }: LandInccRatesEditorProp
       return { yearMonth: `${year}-${String(month).padStart(2, '0')}`, rate, source: 'manual' as const }
     })
 
-    if (yearRates.some(({ rate }) => !Number.isFinite(rate) || rate <= -100) || yearRates.reduce((sum, { rate }) => sum + rate, 0) <= -100) {
-      setError('Cada taxa mensal e a soma anual precisam ser maiores que -100%.')
+    if (yearRates.some(({ rate }) => !Number.isFinite(rate) || rate <= -100)) {
+      setError('Cada taxa mensal precisa ser maior que -100%.')
       setSaved(false)
       return
     }
@@ -91,7 +92,7 @@ export default function LandInccRatesEditor({ onClose }: LandInccRatesEditorProp
                 </select>
               </label>
               <div className="text-sm text-slate-400">
-                Soma anual simples <span className="ml-1 font-semibold palette-cream">{annualPercent.toFixed(2)}%</span>
+                INCC anual composto <span className="ml-1 font-semibold palette-cream">{annualPercent.toFixed(2)}%</span>
               </div>
             </div>
 
@@ -127,7 +128,7 @@ export default function LandInccRatesEditor({ onClose }: LandInccRatesEditorProp
             </div>
 
             <div className="rounded-lg palette-border-sand palette-bg-sand-soft px-3 py-2.5 text-xs leading-relaxed text-slate-300">
-              A taxa anual é a soma simples das 12 taxas mensais. Com 0,50% em cada mês, o total anual é 6,00%. Essa taxa é aplicada em janeiro do ano seguinte somente ao saldo que restar em cada terreno. As taxas de 2030 ficam registradas para eventual saldo levado além do prazo final.
+              As taxas mensais se acumulam de forma composta ao longo do ano. Com 0,50% em cada mês, o INCC anual é 6,17%. O fator acumulado é aplicado em janeiro do ano seguinte somente ao saldo que restar em cada terreno. As taxas de 2030 ficam registradas para eventual saldo levado além do prazo final.
             </div>
 
             {error && <p role="alert" className="text-sm palette-clay">{error}</p>}
